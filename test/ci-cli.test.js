@@ -179,7 +179,7 @@ test('ci without a ci section explains ci init', async () => {
   assert.match(json(d).error.fix, /ci init/);
 });
 
-test('ci enable lifts a pace stop but never the $20 hard stop', async () => {
+test('ci enable clears a stored off mark but never the $20 hard stop', async () => {
   const pace = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 12 }], disabled: { at: 'x', reason: 'on pace for $23.25' } });
   const d = deps(pace, fakeGcloud(pace.gcs, []).gcloud);
   assert.equal(await run(['ci', 'enable', '--json'], d), 0, d.stderr.text());

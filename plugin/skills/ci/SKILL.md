@@ -72,7 +72,7 @@ failure. Report the gate in a PR as: `dockeriser ci → <status> (<steps passed>
 ## Rules
 
 - **Never run `CLI ci enable`.** It is the owner's override and only the owner runs it. The $20/month
-  cap, the day-7 pace check and the runaway stop (a pace past $15 once $1 is spent) are deliberate: when CI is off, fall back to the local gate.
+  cap is deliberate and is the only limit: when CI is off, fall back to the local gate.
 - Use `ci` for the long gates, not for a single quick test.
 - `CLI ci status --json` shows this month's spend, whether CI is on, the last runs and any live CI VMs.
 - A run that was interrupted leaves no VM for long: the next run deletes leftovers. `CLI ci cleanup`

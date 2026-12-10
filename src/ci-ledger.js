@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { configDir } from './config.js';
-import { CI_MONTHLY_CAP_USD, CI_PACE_FROM_DAY, CI_RUNAWAY_FACTOR, CI_RUNAWAY_MIN_SPENT_USD } from './pricing.js';
+import { CI_MONTHLY_CAP_USD } from './pricing.js';
 import { monthRange } from './usage.js';
 import { sleep as realSleep } from './logs.js';
 
@@ -33,8 +33,7 @@ export function spentUsd(ledger) {
 }
 
 /**
- * Whether CI may run now. Off once the month's spend reaches the cap; from day CI_PACE_FROM_DAY
- * (unless the owner set `override`), also off when the pace so far projects past the cap. A stored
+ * Whether CI may run now. Off once the month's spend reaches the cap, and for no other reason. A stored
  * `disabled` mark does not decide: it is a record of the last refusal, and a raised cap ends it.
  * @param {{runs: Array<{costUsd: number}>, override?: boolean, disabled?: {reason: string}|null}} ledger
  * @param {Date} now
@@ -49,13 +48,7 @@ export function evaluateCap(ledger, now) {
   if (spent >= CI_MONTHLY_CAP_USD) {
     return { ok: false, reason: `${money(spent)} spent, the ${money(CI_MONTHLY_CAP_USD)} monthly cap`, ...base };
   }
-  // Runaway: before the pace check starts, a pace past 3x the cap (once $1 is spent) is a loop, not use.
-  if (!ledger.override && spent >= CI_RUNAWAY_MIN_SPENT_USD && projected > CI_MONTHLY_CAP_USD * CI_RUNAWAY_FACTOR) {
-    return { ok: false, reason: `runaway pace: ${money(projected)} by month end, over ${CI_RUNAWAY_FACTOR}x the ${money(CI_MONTHLY_CAP_USD)} monthly cap`, ...base };
-  }
-  if (!ledger.override && now.getUTCDate() >= CI_PACE_FROM_DAY && projected > CI_MONTHLY_CAP_USD) {
-    return { ok: false, reason: `on pace for ${money(projected)} by month end, over the ${money(CI_MONTHLY_CAP_USD)} monthly cap`, ...base };
-  }
+  // The pace (projected) is reported only. It never turns CI off.
   return { ok: true, reason: null, ...base };
 }
 
