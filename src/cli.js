@@ -103,7 +103,7 @@ Logs options: --follow, --tail <n> (default 100)
 Cleanup options: --keep <n> (default 20), --dry-run (show what would go; change nothing)
 CI options: --machine e2-standard-8 (default ci.machine or e2-standard-4), --zone <zone>, --timeout 90m (default ci.timeout
             or 60m), --no-retry (do not retry once after a spot preemption), --dry-run (print the VM and its script)
-            CI turns itself off for the month past $20 of estimated spend, or from day 7 on a pace past $20.
+            CI turns itself off for the month once $20 of estimated spend is reached. Nothing else turns it off.
 
 Exit codes: 0 success, 1 build or deploy failed, 2 config/input error, 3 credentials/permission error,
             4 upload error, 5 CI is off this month (spend cap), 130 interrupted (build cancelled).`;

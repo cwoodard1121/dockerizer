@@ -12,16 +12,16 @@ test('the hard stop turns CI off on any day', () => {
   assert.match(res.reason, /\$20\.00 spent.*\$20\.00 monthly cap/);
 });
 
-test('the pace check starts on day 7', () => {
+test('a fast pace never turns CI off: only the spend does', () => {
   const ledger = ledgerWith(6);
   assert.equal(evaluateCap(ledger, new Date('2026-10-06T23:00:00Z')).ok, true);
   const day7 = evaluateCap(ledger, new Date('2026-10-07T01:00:00Z'));
-  assert.equal(day7.ok, false); // 6 x 31 / 7 = 26.57
-  assert.match(day7.reason, /on pace for \$26\.57/);
+  assert.equal(day7.ok, true); // 6 x 31 / 7 = 26.57 projected, 6 spent
+  assert.equal(day7.projectedUsd, 26.5714);
   assert.equal(evaluateCap(ledgerWith(4), new Date('2026-10-07T01:00:00Z')).ok, true); // 17.71
 });
 
-test('the owner override skips the pace check, not the hard stop', () => {
+test('the hard stop holds with the owner override set', () => {
   const now = new Date('2026-10-10T00:00:00Z');
   assert.equal(evaluateCap({ ...ledgerWith(12), override: true }, now).ok, true);
   assert.equal(evaluateCap({ ...ledgerWith(20.01), override: true }, now).ok, false);
@@ -71,11 +71,11 @@ test('summary line, cache round trip', () => {
   assert.equal(summaryFromCiCache(readCiCache(home, env), new Date('2026-11-01T00:00:00Z')), null);
 });
 
-test('a runaway pace turns CI off before day 7', () => {
+test('a fast start does not turn CI off', () => {
   const day2 = new Date('2026-10-02T12:00:00Z');
   assert.equal(evaluateCap(ledgerWith(0.5), day2).ok, true); // under $1: too early to judge
   const res = evaluateCap(ledgerWith(4), day2); // 4 x 31 / 2 = 62.00 > 60
-  assert.equal(res.ok, false);
-  assert.match(res.reason, /runaway pace: \$62\.00/);
+  assert.equal(res.ok, true);
+  assert.equal(res.reason, null);
   assert.equal(evaluateCap(ledgerWith(0.9), new Date('2026-10-03T00:00:00Z')).ok, true);
 });

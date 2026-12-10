@@ -127,7 +127,7 @@ async function runSub({ flags, env, homeDir, createClients, tmpDir, deps, sleep,
   if (!cap.ok) {
     const summary = (await recordOff({ storage, bucket: names.logsBucket, month, reason: cap.reason, clock, homeDir, env, warn: out.warn })) || ciSummary({ ...ledger, disabled: { reason: cap.reason } }, clock());
     const message = `CI is off for ${month}: ${cap.reason}. It turns back on at the start of next month.`;
-    if (flags.json) out.result({ status: 'CI_OFF', exitCode: EXIT.CI_OFF, error: { type: 'CiOff', message, fix: 'Run the gate locally, or wait for next month. Only the owner can lift a pace stop (dockeriser ci enable); the hard stop has no override.' }, ci: summary });
+    if (flags.json) out.result({ status: 'CI_OFF', exitCode: EXIT.CI_OFF, error: { type: 'CiOff', message, fix: 'Run the gate locally, or wait for next month. The hard stop has no override.' }, ci: summary });
     else out.error(new DockeriserError(message, { exitCode: EXIT.CI_OFF, fix: 'Run the gate locally, or wait for next month.' }));
     return EXIT.CI_OFF;
   }
@@ -345,14 +345,14 @@ async function statusSub(ctx) {
     return EXIT.OK;
   }
   out.info(summary.line);
-  if (cap.ok) out.info(`  pace: ${money(cap.projectedUsd)} by month end at this rate (off past ${money(CI_MONTHLY_CAP_USD)}; the pace check starts on day 7)${ledger.override ? '; the owner lifted the pace check this month' : ''}`);
+  if (cap.ok) out.info(`  pace: ${money(cap.projectedUsd)} by month end at this rate (for information: CI stops only at ${money(CI_MONTHLY_CAP_USD)} spent)`);
   for (const r of ledger.runs.slice(-5)) out.info(`  ${r.startedAt?.slice(0, 16).replace('T', ' ')}  ${String(r.status).padEnd(11)} ${formatDuration(r.durationSec || 0).padStart(8)}  ${money(r.costUsd || 0).padStart(7)}  ${r.dir || ''}`);
   if (vmError) out.warn(`could not list CI VMs: ${vmError}`);
   else out.info(vms.length ? `live CI VMs: ${vms.map((v) => `${v.name} (${v.status}, ${v.zone})`).join(', ')}` : 'no CI VMs running');
   return EXIT.OK;
 }
 
-/** `dockeriser ci enable` (owner only): lift the pace check for the rest of the month. */
+/** `dockeriser ci enable` (owner only): clear a stored off mark while the spend is under the cap. */
 async function enableSub(ctx) {
   const { flags, homeDir, env, out } = ctx;
   const { clock, storage, names, month } = await ledgerContext(ctx);
@@ -370,7 +370,7 @@ async function enableSub(ctx) {
   const summary = ciSummary(ledger, clock());
   writeCiCache(homeDir, summary, env);
   if (flags.json) out.result({ ok: true, ...summary });
-  else out.ok(`CI is on for the rest of ${month}; the pace check is lifted, the $${CI_MONTHLY_CAP_USD} hard stop still applies. ${summary.line}`);
+  else out.ok(`CI is on for ${month}; the $${CI_MONTHLY_CAP_USD} hard stop is the only limit. ${summary.line}`);
   return EXIT.OK;
 }
 

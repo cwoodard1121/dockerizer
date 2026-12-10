@@ -38,12 +38,7 @@ export const CI_SPOT_IP_HOUR_USD = 0.0025;
  * The CI ceiling: past this much estimated spend in a calendar month, `dockeriser ci` turns itself
  * off for everyone until the month ends. $20 since 2026-12-09 (the owner: "i want a 20$ cap"), about 640
  * full appraiseme gates. Hard-coded on purpose: there is no flag or config key that raises it.
+ * It is the only limit: the pace check and the runaway check are gone (the owner, 2026-12-09:
+ * "i dont want a pace cap i want a real cap").
  */
 export const CI_MONTHLY_CAP_USD = 20;
-
-/** From this day of the month, a pace that projects past the cap by month end also turns CI off. */
-export const CI_PACE_FROM_DAY = 7;
-
-/** Any day: once this much is spent, a pace past CI_RUNAWAY_FACTOR x the cap turns CI off (a loop, not use). */
-export const CI_RUNAWAY_MIN_SPENT_USD = 1;
-export const CI_RUNAWAY_FACTOR = 3;
