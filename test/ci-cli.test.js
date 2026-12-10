@@ -115,24 +115,24 @@ test('ci: a failing step is named, with exit 1', async () => {
 });
 
 test('ci: when the month is switched off, it refuses with exit 5 and creates no VM', async () => {
-  const s = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 0.1 }], disabled: { at: '2026-10-09T00:00:00Z', reason: 'on pace for $9.00 by month end' } });
+  const s = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 20.5 }], disabled: { at: '2026-10-09T00:00:00Z', reason: '$20.50 spent' } });
   const g = fakeGcloud(s.gcs, [okLog]);
   const d = deps(s, g.gcloud);
   const code = await run(['ci', s.dir, '--json'], d);
   assert.equal(code, 5);
   const res = json(d);
   assert.equal(res.status, 'CI_OFF');
-  assert.match(res.error.message, /on pace for \$9\.00/);
+  assert.match(res.error.message, /\$20\.50 spent/);
   assert.deepEqual(g.calls, []);
   assert.equal(s.uploads.length, 0);
 });
 
 test('ci: over the cap without a flag yet, it switches off and says why', async () => {
-  const s = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 5.2 }] });
+  const s = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 20.2 }] });
   const g = fakeGcloud(s.gcs, [okLog]);
   const d = deps(s, g.gcloud);
   assert.equal(await run(['ci', s.dir, '--json'], d), 5);
-  assert.match(JSON.parse(s.gcs.get(LOGS, 'ci/ledger-2026-10.json')).disabled.reason, /\$5\.20 spent/);
+  assert.match(JSON.parse(s.gcs.get(LOGS, 'ci/ledger-2026-10.json')).disabled.reason, /\$20\.20 spent/);
 });
 
 test('ci: a VM that vanishes without a result is retried once', async () => {
@@ -179,15 +179,15 @@ test('ci without a ci section explains ci init', async () => {
   assert.match(json(d).error.fix, /ci init/);
 });
 
-test('ci enable lifts a pace stop but never the $5 hard stop', async () => {
-  const pace = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 3 }], disabled: { at: 'x', reason: 'on pace for $5.81' } });
+test('ci enable lifts a pace stop but never the $20 hard stop', async () => {
+  const pace = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 12 }], disabled: { at: 'x', reason: 'on pace for $23.25' } });
   const d = deps(pace, fakeGcloud(pace.gcs, []).gcloud);
   assert.equal(await run(['ci', 'enable', '--json'], d), 0, d.stderr.text());
   const ledger = JSON.parse(pace.gcs.get(LOGS, 'ci/ledger-2026-10.json'));
   assert.equal(ledger.override, true);
   assert.equal(ledger.disabled, null);
 
-  const hard = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 5.5 }], disabled: { at: 'x', reason: '$5.50 spent' } });
+  const hard = setUp({ month: '2026-10', runs: [{ id: 'a', costUsd: 20.5 }], disabled: { at: 'x', reason: '$20.50 spent' } });
   const h = deps(hard, fakeGcloud(hard.gcs, []).gcloud);
   assert.equal(await run(['ci', 'enable', '--json'], h), 2);
   assert.match(json(h).error.message, /hard stop has no override/);
@@ -202,7 +202,7 @@ test('ci status shows the spend, on/off and live VMs', async () => {
   assert.equal(await run(['ci', 'status', '--json'], d), 0, d.stderr.text());
   const res = json(d);
   assert.equal(res.on, true);
-  assert.equal(res.line, 'CI: $0.25 / $5.00 this month (1 run)');
+  assert.equal(res.line, 'CI: $0.25 / $20.00 this month (1 run)');
   assert.deepEqual(res.vms.map((v) => [v.name, v.zone]), [['dockeriser-ci-x', 'z-a']]);
 });
 

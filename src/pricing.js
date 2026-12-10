@@ -36,10 +36,10 @@ export const CI_SPOT_IP_HOUR_USD = 0.0025;
 
 /**
  * The CI ceiling: past this much estimated spend in a calendar month, `dockeriser ci` turns itself
- * off for everyone until the month ends. Equal to the budget alert setup creates ($5), about 160
+ * off for everyone until the month ends. $20 since 2026-12-09 (the owner: "i want a 20$ cap"), about 640
  * full appraiseme gates. Hard-coded on purpose: there is no flag or config key that raises it.
  */
-export const CI_MONTHLY_CAP_USD = 5;
+export const CI_MONTHLY_CAP_USD = 20;
 
 /** From this day of the month, a pace that projects past the cap by month end also turns CI off. */
 export const CI_PACE_FROM_DAY = 7;

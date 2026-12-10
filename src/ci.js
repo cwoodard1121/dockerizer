@@ -266,6 +266,7 @@ async function record({ res, storage, names, month, clock, homeDir, env, out, ro
       });
       const cap = evaluateCap({ ...l, disabled: null }, clock());
       if (!cap.ok && !l.disabled) l.disabled = { at: clock().toISOString(), reason: cap.reason };
+      else if (cap.ok && l.disabled) l.disabled = null;
     });
     const summary = ciSummary(ledger, clock());
     writeCiCache(homeDir, summary, env);
