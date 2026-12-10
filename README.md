@@ -227,10 +227,10 @@ the 40 GB disk and its IP that is about $0.039/hour, so a 45-minute gate costs a
 
 **The cap.** Every run's estimated cost goes into one ledger per month in your logs bucket, shared by
 every PC and account. CI turns itself off for the rest of the month when the month's spend reaches
-**$5**, the same as the budget alert setup creates and about 160 full gates. From **day 7** it also turns off when the
-pace so far would pass $5 by month end, and on any day once $1 is spent and the pace would pass $15 (a runaway loop). While it is off, `dockeriser ci` exits 5 and agents run
+**$20** (raised from $5 on 2026-12-09), about 640 full gates. From **day 7** it also turns off when the
+pace so far would pass $20 by month end, and on any day once $1 is spent and the pace would pass $60 (a runaway loop). While it is off, `dockeriser ci` exits 5 and agents run
 their gates locally. The figure is hard-coded in `src/pricing.js`. `dockeriser ci enable` (the owner's override, never
-for agents) lifts only the pace check for the rest of the month. The $5 stop has no override.
+for agents) lifts only the pace check for the rest of the month. The $20 stop has no override.
 
 **Safety.** A spot VM Google takes back mid-run is retried once (`--no-retry` to skip). Every VM is
 created with a time limit of the gate timeout plus 15 minutes, after which Google deletes it. Each run
@@ -334,7 +334,7 @@ Dockerfile is always included.
 | 2 | config or input problem (no project, bad flag, missing Dockerfile, API turned off) |
 | 3 | credentials or permission problem |
 | 4 | source upload failed |
-| 5 | `ci`: CI is off this month (the $5 spend cap or the day-7 pace check) |
+| 5 | `ci`: CI is off this month (the $20 spend cap or the day-7 pace check) |
 | 130 | interrupted with Ctrl-C (first Ctrl-C cancels the build and waits; a second quits at once) |
 
 ## `--json` result (for AI agents)

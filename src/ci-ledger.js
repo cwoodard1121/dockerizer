@@ -34,7 +34,8 @@ export function spentUsd(ledger) {
 
 /**
  * Whether CI may run now. Off once the month's spend reaches the cap; from day CI_PACE_FROM_DAY
- * (unless the owner set `override`), also off when the pace so far projects past the cap.
+ * (unless the owner set `override`), also off when the pace so far projects past the cap. A stored
+ * `disabled` mark does not decide: it is a record of the last refusal, and a raised cap ends it.
  * @param {{runs: Array<{costUsd: number}>, override?: boolean, disabled?: {reason: string}|null}} ledger
  * @param {Date} now
  * @returns {{ok: boolean, reason: string|null, spentUsd: number, projectedUsd: number, capUsd: number}}
@@ -45,7 +46,6 @@ export function evaluateCap(ledger, now) {
   // spent x daysInMonth / dayOfMonth: today counts as a whole day.
   const projected = round4((spent / now.getUTCDate()) * range.daysInMonth);
   const base = { spentUsd: spent, projectedUsd: projected, capUsd: CI_MONTHLY_CAP_USD };
-  if (ledger.disabled) return { ok: false, reason: ledger.disabled.reason, ...base };
   if (spent >= CI_MONTHLY_CAP_USD) {
     return { ok: false, reason: `${money(spent)} spent, the ${money(CI_MONTHLY_CAP_USD)} monthly cap`, ...base };
   }
@@ -135,7 +135,7 @@ export function ciSummary(ledger, now) {
     projectedUsd: cap.projectedUsd,
     capUsd: CI_MONTHLY_CAP_USD,
     runs: ledger.runs.length,
-    disabled: ledger.disabled || null,
+    disabled: cap.ok ? null : ledger.disabled || { reason: cap.reason },
     override: Boolean(ledger.override),
   };
   return { ...summary, line: ciLine(summary) };

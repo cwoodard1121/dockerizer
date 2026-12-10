@@ -54,7 +54,7 @@ background and wait; do not poll. stdout gets one JSON object:
   "logFile": null,              // the full log on failure
   "durationSec": 1830, "costUsd": 0.0199,
   "vm": { "name": "dockeriser-ci-…", "zone": "…", "deleted": "done" },
-  "ci": { "line": "CI: $0.41 / $5.00 this month (19 runs)", "spentUsd": 0.41, "disabled": null }
+  "ci": { "line": "CI: $0.41 / $20.00 this month (19 runs)", "spentUsd": 0.41, "disabled": null }
 }
 ```
 
@@ -71,7 +71,7 @@ failure. Report the gate in a PR as: `dockeriser ci → <status> (<steps passed>
 
 ## Rules
 
-- **Never run `CLI ci enable`.** It is the owner's override and only the owner runs it. The $5/month
+- **Never run `CLI ci enable`.** It is the owner's override and only the owner runs it. The $20/month
   cap, the day-7 pace check and the runaway stop (a pace past $15 once $1 is spent) are deliberate: when CI is off, fall back to the local gate.
 - Use `ci` for the long gates, not for a single quick test.
 - `CLI ci status --json` shows this month's spend, whether CI is on, the last runs and any live CI VMs.
